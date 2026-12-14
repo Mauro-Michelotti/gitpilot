@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useT } from "../i18n";
 import { useStore } from "../store";
 import { basename, relativeTime } from "../util";
+import { HelpButton } from "./Help";
 import { Logo, ProviderIcon } from "./icons";
 
 export function Home() {
@@ -48,6 +49,12 @@ export function Home() {
             <p className="muted">
               {info ? `v${info.version} · ${info.gitVersion}` : ""}
             </p>
+          </div>
+          <div className="home-tools">
+            <button className="icon-btn" title={t("toolbar.preferences")} onClick={() => set({ modal: "preferences" })}>
+              <Gear size={17} />
+            </button>
+            <HelpButton />
           </div>
         </div>
         <div className="home-actions">

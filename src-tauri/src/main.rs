@@ -19,26 +19,29 @@ pub struct AppState {
     pub account_choice: Mutex<HashMap<String, String>>,
 }
 
+/// Menu items that open a dialog of the UI: the frontend gets the dialog name
+/// ("about", "changelog") with the `help-menu` event.
+#[cfg(target_os = "macos")]
+const MENU_DIALOGS: [(&str, &str); 3] = [("app-about", "about"), ("help-about", "about"), ("help-changelog", "changelog")];
+
 /// macOS menu bar: Tauri's default menu without "Close Window". Its native ⌘W
 /// key equivalent would close the whole window, while the UI uses ⌘W to close
 /// the current repository tab. The Edit menu must stay: without it ⌘C/⌘V/⌘X/⌘A
-/// do not reach the text fields of the webview.
+/// do not reach the text fields of the webview. "About GitPilot" opens the
+/// app's own dialog: the native panel shows only name and version (on macOS
+/// `AboutMetadata` ignores authors, license and website).
 #[cfg(target_os = "macos")]
 fn macos_menu(app: &tauri::AppHandle<tauri::Wry>) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
-    use tauri::menu::{AboutMetadata, Menu, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID};
+    use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu, HELP_SUBMENU_ID, WINDOW_SUBMENU_ID};
 
     let info = app.package_info();
-    let about = AboutMetadata {
-        name: Some(info.name.clone()),
-        version: Some(info.version.to_string()),
-        ..Default::default()
-    };
+    let about_text = format!("About {}", info.name);
     let app_menu = Submenu::with_items(
         app,
         info.name.clone(),
         true,
         &[
-            &PredefinedMenuItem::about(app, None, Some(about))?,
+            &MenuItem::with_id(app, "app-about", &about_text, true, None::<&str>)?,
             &PredefinedMenuItem::separator(app)?,
             &PredefinedMenuItem::services(app, None)?,
             &PredefinedMenuItem::separator(app)?,
@@ -72,13 +75,28 @@ fn macos_menu(app: &tauri::AppHandle<tauri::Wry>) -> tauri::Result<tauri::menu::
         true,
         &[&PredefinedMenuItem::minimize(app, None)?, &PredefinedMenuItem::maximize(app, None)?],
     )?;
-    Menu::with_items(app, &[&app_menu, &edit_menu, &view_menu, &window_menu])
+    let help_menu = Submenu::with_id_and_items(
+        app,
+        HELP_SUBMENU_ID,
+        "Help",
+        true,
+        &[
+            &MenuItem::with_id(app, "help-about", &about_text, true, None::<&str>)?,
+            &MenuItem::with_id(app, "help-changelog", "Changelog", true, None::<&str>)?,
+        ],
+    )?;
+    Menu::with_items(app, &[&app_menu, &edit_menu, &view_menu, &window_menu, &help_menu])
 }
 
 fn main() {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "macos")]
-    let builder = builder.menu(macos_menu);
+    let builder = builder.menu(macos_menu).on_menu_event(|app, event| {
+        use tauri::Emitter;
+        if let Some((_, dialog)) = MENU_DIALOGS.iter().find(|(id, _)| event.id() == *id) {
+            let _ = app.emit("help-menu", *dialog);
+        }
+    });
 
     builder
         .plugin(tauri_plugin_dialog::init())
@@ -96,6 +114,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            commands::changelog,
             commands::settings_get,
             commands::settings_save,
             commands::set_language,

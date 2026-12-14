@@ -1,4 +1,5 @@
-//! Issue texts (GitLab Markdown, GitHub HTML) turned into HTML that is safe to show in the webview.
+//! Issue texts (GitLab Markdown, GitHub HTML) and repository files (the changelog) turned
+//! into HTML that is safe to show in the webview.
 
 use std::borrow::Cow;
 
@@ -7,6 +8,17 @@ use pulldown_cmark::{html, Options, Parser};
 
 /// Render GitLab/GitHub-flavoured Markdown, then [`sanitize`] it.
 pub fn render(markdown: &str, project_url: &str) -> String {
+    clean(&to_html(markdown), project_url, false)
+}
+
+/// Render a Markdown file at the root of the repository (`CHANGELOG.md`). Its relative links
+/// are written for the file page on GitHub (`…/blob/main/CHANGELOG.md`), so `../../commit/…`,
+/// `../../compare/…` and `../../issues/…` point to the repository root.
+pub fn render_repo_file(markdown: &str, repo_url: &str) -> String {
+    clean(&to_html(markdown), repo_url, true)
+}
+
+fn to_html(markdown: &str) -> String {
     let opts = Options::ENABLE_TABLES
         | Options::ENABLE_STRIKETHROUGH
         | Options::ENABLE_TASKLISTS
@@ -14,13 +26,17 @@ pub fn render(markdown: &str, project_url: &str) -> String {
         | Options::ENABLE_GFM;
     let mut out = String::new();
     html::push_html(&mut out, Parser::new_ext(markdown, opts));
-    sanitize(&out, project_url)
+    out
 }
 
 /// Keep formatting, tables, images and http(s)/mailto links only: scripts, styles, event
 /// handlers, forms and `javascript:` URLs go away. Relative URLs resolve against the project
 /// web page (GitLab writes attachments as `/uploads/...`, relative to the project).
 pub fn sanitize(html: &str, project_url: &str) -> String {
+    clean(html, project_url, false)
+}
+
+fn clean(html: &str, project_url: &str, repo_file: bool) -> String {
     let base = project_url.trim_end_matches('/').to_string();
     Builder::default()
         // Task lists: read-only checkboxes.
@@ -33,16 +49,25 @@ pub fn sanitize(html: &str, project_url: &str) -> String {
         })
         .add_tag_attributes("td", ["align"])
         .add_tag_attributes("th", ["align"])
-        .url_relative(UrlRelative::Custom(Box::new(ProjectUrls(base))))
+        .url_relative(UrlRelative::Custom(Box::new(ProjectUrls { base, repo_file })))
         .clean(html)
         .to_string()
 }
 
-struct ProjectUrls(String);
+struct ProjectUrls {
+    base: String,
+    /// Links of a file at the repository root, written relative to its page on GitHub.
+    repo_file: bool,
+}
 
 impl UrlRelativeEvaluate<'_> for ProjectUrls {
     fn evaluate<'u>(&self, url: &'u str) -> Option<Cow<'u, str>> {
-        resolve(url, &self.0)
+        if self.repo_file && !self.base.is_empty() {
+            if let Some(rest) = url.strip_prefix("../../") {
+                return Some(Cow::Owned(format!("{}/{rest}", self.base)));
+            }
+        }
+        resolve(url, &self.base)
     }
 }
 
@@ -109,6 +134,27 @@ mod tests {
         assert!(html.contains(r#"href="https://gitlab.example.com/team/app/-/issues/3""#), "{html}");
         assert!(html.contains(r#"href="https://gitlab.example.com/team/app/docs/a.md""#), "{html}");
         assert!(html.contains(r#"href="https://cdn.example.com/x""#), "{html}");
+    }
+
+    #[test]
+    fn resolves_changelog_links_against_the_repository_root() {
+        const GH: &str = "https://github.com/o/r";
+        let md = "## [0.4.0] - 2026-11-17\n\nConfronto: [v0.3.0...v0.4.0](../../compare/v0.3.0...v0.4.0), [#8](../../issues/8).\n\n<details>\n<summary>Elenco dei commit</summary>\n\n| Commit | Messaggio |\n|--------|-----------|\n| [`9ad03a47`](../../commit/9ad03a4705814fd2f57d2c0540ae9cba78515ff9) | feat |\n\n</details>\n";
+        let html = render_repo_file(md, GH);
+        assert!(html.contains(r#"href="https://github.com/o/r/compare/v0.3.0...v0.4.0""#), "{html}");
+        assert!(html.contains(r#"href="https://github.com/o/r/issues/8""#), "{html}");
+        assert!(html.contains(r#"href="https://github.com/o/r/commit/9ad03a4705814fd2f57d2c0540ae9cba78515ff9""#), "{html}");
+        assert!(html.contains("<details>") && html.contains("<summary>Elenco dei commit</summary>"), "{html}");
+        assert!(html.contains("<table>") && html.contains("<code>9ad03a47</code>"), "{html}");
+        // Only for repository files: in an issue text the prefix is not special.
+        assert!(!render("[x](../../issues/8)", GH).contains(r#"href="https://github.com/o/r/issues/8""#));
+    }
+
+    #[test]
+    fn the_bundled_changelog_renders() {
+        let html = render_repo_file(include_str!("../../../CHANGELOG.md"), "https://github.com/o/r");
+        assert!(html.contains("<h1>Changelog</h1>"), "{html}");
+        assert!(!html.contains("../../"), "relative link left: {html}");
     }
 
     #[test]

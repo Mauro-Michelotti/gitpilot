@@ -26,6 +26,8 @@ const call = <T>(cmd: string, args?: Record<string, unknown>) => invoke<T>(cmd, 
 
 export const api = {
   appInfo: () => call<AppInfo>("app_info"),
+  /** CHANGELOG.md of this build, as sanitized HTML. */
+  changelog: () => call<string>("changelog"),
   settingsGet: () => call<Settings>("settings_get"),
   settingsSave: (settings: Settings) => call<void>("settings_save", { settings }),
   setLanguage: (language: "it" | "en") => call<void>("set_language", { language }),

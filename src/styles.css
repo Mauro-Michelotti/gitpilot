@@ -2201,3 +2201,84 @@ textarea {
   border-top: 1px solid var(--border);
   margin: 14px 0;
 }
+.md details {
+  margin: 0 0 10px;
+}
+.md summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.md summary:hover {
+  color: var(--text);
+}
+.md details[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* ---------------------------------------------------------------- help */
+.home-tools {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  align-self: flex-start;
+}
+.badge-accent {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.about-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 18px;
+}
+.about-hero h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.about-hero p {
+  margin: 2px 0 0;
+}
+.about-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  margin: 0;
+}
+.about-facts dt {
+  color: var(--muted);
+}
+.about-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.about a {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+.about a:hover {
+  text-decoration: underline;
+}
+.changelog-note {
+  margin: 4px 0 0;
+}
+.changelog h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+/* The dialog title already says "Changelog". */
+.changelog > h1:first-child {
+  display: none;
+}
+.changelog > h1:first-child + h2 {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+.changelog h2 .badge {
+  font-weight: 500;
+}

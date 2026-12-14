@@ -5,9 +5,130 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GitPilot</title>
+    <script>
+      // Theme chosen in Preferences (saved by applyTheme): the splash has it before the settings are read.
+      try {
+        var theme = localStorage.getItem("gp.theme");
+        if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    </script>
+    <style>
+      /* Splash screen (src/splash.ts). Styled here and not in styles.css: it shows before the bundle loads. */
+      #splash {
+        --splash-bg: #ffffff;
+        --splash-text: #1f2430;
+        --splash-muted: #687082;
+        --splash-track: #eceff3;
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: var(--splash-bg);
+        color: var(--splash-text);
+        font: 13px/1.4 system-ui, -apple-system, "Segoe UI", "Inter", "Cantarell", "Ubuntu", "Noto Sans", sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: default;
+        transition: opacity 180ms ease-out;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) #splash {
+          --splash-bg: #15171c;
+          --splash-text: #d8dde6;
+          --splash-muted: #8a93a3;
+          --splash-track: #22262f;
+        }
+      }
+      :root[data-theme="dark"] #splash {
+        --splash-bg: #15171c;
+        --splash-text: #d8dde6;
+        --splash-muted: #8a93a3;
+        --splash-track: #22262f;
+      }
+      #splash.splash-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash svg {
+        margin-bottom: 8px;
+      }
+      #splash .splash-name {
+        font-size: 24px;
+        font-weight: 600;
+      }
+      #splash .splash-version {
+        color: var(--splash-muted);
+        font-size: 12px;
+      }
+      #splash .splash-bar {
+        position: relative;
+        width: 160px;
+        height: 3px;
+        margin-top: 18px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--splash-track);
+      }
+      #splash .splash-bar::after {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 40%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #4f9dff, #3ecf8e);
+        animation: splash-slide 1.1s ease-in-out infinite;
+      }
+      #splash .splash-status {
+        min-height: 17px;
+        color: var(--splash-muted);
+        font-size: 12px;
+      }
+      @keyframes splash-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash {
+          transition: none;
+        }
+        #splash .splash-bar::after {
+          animation: none;
+          width: 100%;
+          opacity: 0.6;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="splash" role="status" aria-live="polite">
+      <!-- Same drawing as Logo in src/components/icons.tsx. -->
+      <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="gp-splash-g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#4f9dff" />
+            <stop offset="1" stop-color="#3ecf8e" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="14" fill="url(#gp-splash-g)" />
+        <path d="M22 14v36M22 24c0 8 20 6 20 16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" />
+        <circle cx="22" cy="14" r="5.5" fill="#fff" />
+        <circle cx="22" cy="50" r="5.5" fill="#fff" />
+        <circle cx="42" cy="42" r="5.5" fill="#fff" />
+      </svg>
+      <div class="splash-name">GitPilot</div>
+      <div class="splash-version">v%GITPILOT_VERSION%</div>
+      <div class="splash-bar"></div>
+      <div class="splash-status"></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

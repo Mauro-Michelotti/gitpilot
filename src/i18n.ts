@@ -5,6 +5,7 @@ import common from "./locales/common";
 import actions from "./locales/actions";
 import dialogs from "./locales/dialogs";
 import groups from "./locales/groups";
+import help from "./locales/help";
 import issues from "./locales/issues";
 import repo from "./locales/repo";
 import type { Msg } from "./locales/define";
@@ -14,8 +15,8 @@ export { messages, type Msg } from "./locales/define";
 export type Lang = "it" | "en";
 export type LangSetting = "system" | Lang;
 
-const IT = { ...common.it, ...actions.it, ...dialogs.it, ...groups.it, ...issues.it, ...repo.it };
-const EN: Record<keyof typeof IT, Msg> = { ...common.en, ...actions.en, ...dialogs.en, ...groups.en, ...issues.en, ...repo.en };
+const IT = { ...common.it, ...actions.it, ...dialogs.it, ...groups.it, ...help.it, ...issues.it, ...repo.it };
+const EN: Record<keyof typeof IT, Msg> = { ...common.en, ...actions.en, ...dialogs.en, ...groups.en, ...help.en, ...issues.en, ...repo.en };
 export type MsgKey = keyof typeof IT;
 const DICTS: Record<Lang, Record<MsgKey, Msg>> = { it: IT, en: EN };
 

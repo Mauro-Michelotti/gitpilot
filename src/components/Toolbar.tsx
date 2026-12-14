@@ -24,6 +24,7 @@ import * as A from "../actions";
 import { useT } from "../i18n";
 import { addToGroupMenu, groupMenu, groupRepoMenu, repoTabMenu } from "../menus";
 import { useActiveGroup, useStore, type MenuItem, type RepoTab } from "../store";
+import { HelpButton } from "./Help";
 import { Logo } from "./icons";
 import { useTabDrag } from "./tabDrag";
 
@@ -310,6 +311,7 @@ export function Toolbar({ tab }: { tab: RepoTab }) {
         <button className="icon-btn" title={t("toolbar.preferences")} onClick={() => useStore.getState().set({ modal: "preferences" })}>
           <Gear size={17} />
         </button>
+        <HelpButton />
       </div>
     </div>
   );

@@ -29,6 +29,8 @@
     "active": true,
     "targets": "all",
     "category": "DeveloperTool",
+    "publisher": "Mauro Michelotti",
+    "copyright": "© 2026 Mauro Michelotti",
     "shortDescription": "Client Git con GitFlow, GitHub e GitLab",
     "icon": [
       "icons/32x32.png",
