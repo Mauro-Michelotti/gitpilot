@@ -339,6 +339,10 @@ export interface Settings {
 
 export interface AppInfo {
   version: string;
+  /** Project metadata (Cargo.toml `[workspace.package]`). */
+  authors: string[];
+  license: string;
+  repository: string;
   gitVersion: string;
   configDir: string;
   homeDir: string;

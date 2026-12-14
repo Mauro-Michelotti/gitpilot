@@ -7,6 +7,7 @@ import { DetailPanel } from "./components/DetailPanel";
 import { CloneDialog, PreferencesDialog } from "./components/Dialogs";
 import { DiffView } from "./components/DiffView";
 import { Graph } from "./components/Graph";
+import { AboutDialog, ChangelogDialog } from "./components/Help";
 import { Home } from "./components/Home";
 import { IssueBranchDialog, IssueView } from "./components/IssueView";
 import { ContextMenu, PromptDialog, Toasts } from "./components/Overlays";
@@ -162,7 +163,7 @@ export default function App() {
   const modal = useStore((s) => s.modal);
 
   useEffect(() => {
-    A.boot().catch((e) => A.toast("error", String(e)));
+    A.boot();
   }, []);
 
   useEffect(() => {
@@ -184,7 +185,10 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       const st = useStore.getState();
-      if (e.key === "F5" || (mod && e.key.toLowerCase() === "r")) {
+      if (e.key === "F1") {
+        e.preventDefault();
+        st.set({ modal: "about", menu: null });
+      } else if (e.key === "F5" || (mod && e.key.toLowerCase() === "r")) {
         e.preventDefault();
         if (st.active) A.reload(st.active);
       } else if (mod && e.key.toLowerCase() === "o") {
@@ -236,6 +240,8 @@ export default function App() {
       <PromptDialog />
       {modal === "clone" && <CloneDialog />}
       {modal === "preferences" && <PreferencesDialog />}
+      {modal === "about" && <AboutDialog />}
+      {modal === "changelog" && <ChangelogDialog />}
       <IssueBranchDialog />
       <Toasts />
     </div>

@@ -97,7 +97,7 @@ export interface PromptSpec {
   resolve: (v: PromptValues | null) => void;
 }
 
-export type ModalKind = "clone" | "preferences" | null;
+export type ModalKind = "clone" | "preferences" | "about" | "changelog" | null;
 
 /** "Crea branch da issue" dialog. */
 export interface IssueBranchSpec {

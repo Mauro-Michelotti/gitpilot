@@ -41,6 +41,10 @@ GPG, LFS e `includeIf` funzionano esattamente come da terminale.
   chiamata `<numero>-<titolo>` e la collega all'issue, così la PR/MR nasce con titolo e `Closes #N`.
 - **Lingua**: italiano o inglese (Preferenze → Lingua, oppure come il sistema), con cambio immediato;
   seguono la lingua anche i messaggi di GitPilot e quelli di git.
+- **Avvio e Aiuto**: all'avvio una schermata con logo e versione resta finché le schede salvate non
+  sono riaperte. Il pulsante **?** (toolbar e Home), `F1` o, su macOS, il menu *Help* aprono
+  *Informazioni su GitPilot* (versione, autore, licenza, repository) e il *Changelog* della versione
+  installata, incluso nell'app e consultabile anche offline.
 
 ## Struttura
 
@@ -128,7 +132,12 @@ Per GitHub Enterprise o GitLab self-hosted indica l'indirizzo del server (es. `g
 
 ## Changelog
 
-Le novità di ogni versione sono in [CHANGELOG.md](CHANGELOG.md).
+Le novità di ogni versione sono in [CHANGELOG.md](CHANGELOG.md), consultabili anche nell'app
+(**?** → *Changelog*).
+
+## Licenza
+
+[MIT](LICENSE) © 2026 Mauro Michelotti
 
 ## Problemi noti
 
@@ -139,7 +148,7 @@ Le novità di ogni versione sono in [CHANGELOG.md](CHANGELOG.md).
 
 ## Scorciatoie
 
-`F5`/`Ctrl+R` aggiorna · `Ctrl+O` apri · `Ctrl+W` chiudi scheda (o il gruppo) · `Ctrl+Invio` commit ·
+`F1` informazioni su GitPilot · `F5`/`Ctrl+R` aggiorna · `Ctrl+O` apri · `Ctrl+W` chiudi scheda (o il gruppo) · `Ctrl+Invio` commit ·
 `Ctrl+Tab`/`Ctrl+Shift+Tab` scheda successiva/precedente · `Ctrl+PagGiù`/`Ctrl+PagSu` sotto-scheda del gruppo ·
 `Ctrl+Shift+PagSu`/`Ctrl+Shift+PagGiù` sposta la scheda (dentro un gruppo, la sotto-scheda) ·
 `↑/↓` naviga il grafo · `Esc` chiude diff/dialoghi · `Ctrl +/-/0` zoom (su macOS `⌘` al posto di `Ctrl`,

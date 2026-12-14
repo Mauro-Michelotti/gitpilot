@@ -6,7 +6,8 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { api, errorText } from "./api";
 import { resolveLang, setLang, t } from "./i18n";
-import { emptyTab, isGroupId, openGroupOf, useStore, type IssueFilter, type MenuItem, type PromptSpec, type PromptValues, type RepoTab, type Selection } from "./store";
+import { hideSplash, splashStatus } from "./splash";
+import { emptyTab, isGroupId, openGroupOf, useStore, type IssueFilter, type MenuItem, type ModalKind, type PromptSpec, type PromptValues, type RepoTab, type Selection } from "./store";
 import type { GitFlowKind, GraphResult, Issue, OpOutcome, RepoGroup, RepoOverview, Settings } from "./types";
 import { issueOfBranch } from "./util";
 
@@ -95,6 +96,12 @@ export function applyTheme(theme: Settings["theme"]) {
   const root = document.documentElement;
   if (theme === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", theme);
+  // Read by index.html at the next start, so the splash screen has the right theme before the settings are loaded.
+  try {
+    localStorage.setItem("gp.theme", theme);
+  } catch {
+    /* ignore */
+  }
 }
 
 export async function reloadAccounts() {
@@ -107,16 +114,39 @@ export async function accountsChanged() {
   for (const p of Object.keys(S().repos)) refresh(p).then(() => loadProviderLists(p));
 }
 
-let booted = false;
-export async function boot() {
-  if (booted) return;
-  booted = true;
+/** Shortest time the splash screen stays, from the page load: it must not just flash. */
+const SPLASH_MIN_MS = 500;
+
+let booting: Promise<void> | null = null;
+
+/**
+ * Load settings and accounts and reopen the saved tabs, then let the splash screen go: a failed
+ * start shows its error once the splash is gone. Called twice (StrictMode in development), it
+ * starts once.
+ */
+export function boot(): Promise<void> {
+  booting ??= start()
+    .catch((e) => toast("error", errorText(e)))
+    .finally(async () => {
+      const wait = SPLASH_MIN_MS - performance.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      hideSplash();
+    });
+  return booting;
+}
+
+async function start() {
   listen<{ opId: string; line: string }>("git-progress", (e) => S().set({ progress: e.payload.line }));
+  // macOS menu bar: About GitPilot, Help → Changelog.
+  listen<ModalKind>("help-menu", (e) => S().set({ modal: e.payload, menu: null }));
   const [info, settings, accounts] = await Promise.all([api.appInfo(), api.settingsGet(), api.accountsList()]);
   applyLanguage(settings.language);
   S().set({ info, settings, accounts });
   applyTheme(settings.theme);
-  for (const p of settings.openTabs) {
+  const total = settings.openTabs.length;
+  splashStatus(t("splash.starting"));
+  for (const [i, p] of settings.openTabs.entries()) {
+    splashStatus(t("splash.opening", { done: i + 1, total }));
     if (isGroupId(p)) await openGroup(p, { activate: false, persist: false });
     else await openRepo(p, { activate: false, quiet: true, persist: false });
   }

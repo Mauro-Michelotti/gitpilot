@@ -2,6 +2,12 @@
   "name": "gitpilot",
   "private": true,
   "version": "0.4.0",
+  "author": "Mauro Michelotti",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mauro-Michelotti/gitpilot.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -59,6 +59,10 @@ fn progress_emitter(app: AppHandle, op_id: String) -> impl FnMut(&str) {
 #[serde(rename_all = "camelCase")]
 pub struct AppInfo {
     version: String,
+    /// From the project metadata (`[workspace.package]` in Cargo.toml), like the version.
+    authors: Vec<String>,
+    license: String,
+    repository: String,
     git_version: String,
     config_dir: String,
     home_dir: String,
@@ -70,12 +74,22 @@ pub async fn app_info(state: State<'_, AppState>) -> CmdResult<AppInfo> {
     blocking(move || {
         Ok(AppInfo {
             version: env!("CARGO_PKG_VERSION").into(),
+            authors: env!("CARGO_PKG_AUTHORS").split(':').filter(|a| !a.is_empty()).map(Into::into).collect(),
+            license: env!("CARGO_PKG_LICENSE").into(),
+            repository: env!("CARGO_PKG_REPOSITORY").into(),
             git_version: gitpilot_core::git::git_version().unwrap_or_else(|_| tr!("git non trovato", "git not found")),
             config_dir,
             home_dir: std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).unwrap_or_default(),
         })
     })
     .await
+}
+
+/// Release notes of this build: `CHANGELOG.md` is compiled in, so they work offline and match
+/// the installed version.
+#[tauri::command]
+pub fn changelog() -> String {
+    gitpilot_core::markdown::render_repo_file(include_str!("../../CHANGELOG.md"), env!("CARGO_PKG_REPOSITORY"))
 }
 
 #[tauri::command]
